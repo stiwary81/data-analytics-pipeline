@@ -1,0 +1,67 @@
+version: 1.0.0
+contract_name: bronze_feed_contract
+owner: data-platform
+description: >
+  Ingestion contract for source CSV feeds loaded into bronze raw tables.
+
+feeds:
+  - source_system: CRM
+    file_name: customers.csv
+    table_name: bronze.raw_customers
+    expected_frequency: DAILY
+    expected_columns:
+      - customer_id
+      - first_name
+      - last_name
+      - email
+      - segment
+      - date_of_birth
+      - created_at
+    is_active: true
+    owner_contact: crm-dataops@company.com
+
+  - source_system: BANKING
+    file_name: accounts.csv
+    table_name: bronze.raw_accounts
+    expected_frequency: DAILY
+    expected_columns:
+      - account_id
+      - customer_id
+      - account_type
+      - open_date
+      - status
+      - currency
+    is_active: true
+    owner_contact: banking-dataops@company.com
+
+  - source_system: BANKING
+    file_name: account_balances.csv
+    table_name: bronze.raw_account_balances
+    expected_frequency: MONTHLY
+    expected_columns:
+      - account_id
+      - balance_date
+      - ending_balance
+    is_active: true
+    owner_contact: banking-dataops@company.com
+
+  - source_system: TRADING
+    file_name: transactions.csv
+    table_name: bronze.raw_transactions
+    expected_frequency: DAILY
+    expected_columns:
+      - transaction_id
+      - account_id
+      - transaction_ts
+      - transaction_type
+      - amount
+      - security_id
+      - description
+    is_active: true
+    owner_contact: trading-dataops@company.com
+
+changelog:
+  - version: 1.0.0
+    date: 2026-04-28
+    changes:
+      - Initial contract baseline aligned to bronze.feed_contract seed metadata.

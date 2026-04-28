@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Silver staged customers for the configured business_date.
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+      - name: email
+        tests:
+          - not_null
+      - name: segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['RETAIL', 'HIGHNETWORTH', 'INSTITUTIONAL']
+      - name: is_valid_email
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['true', 'false']
+              quote: false
+      - name: created_at
+        tests:
+          - not_null
+
+  - name: stg_accounts
+    description: Silver staged accounts for the configured business_date.
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: open_date
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null
+      - name: is_active
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['true', 'false']
+              quote: false
+
+  - name: stg_transactions
+    description: Silver staged transactions deduplicated by transaction_id.
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+      - name: transaction_ts
+        tests:
+          - not_null
+      - name: amount
+        tests:
+          - not_null
+      - name: is_negative_amount
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['true', 'false']
+              quote: false
+      - name: is_closed_account_txn
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['true', 'false']
+              quote: false
+
+  - name: stg_account_balances
+    description: Silver staged account balances deduplicated by account/date.
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+      - name: balance_date
+        tests:
+          - not_null
+      - name: ending_balance
+        tests:
+          - not_null
+      - name: is_zero_balance
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['true', 'false']
+              quote: false

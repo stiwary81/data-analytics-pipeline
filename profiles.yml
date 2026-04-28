@@ -1,0 +1,7 @@
+data_analytics_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /Users/sumittiwary/Documents/Dev/data-analytics-pipeline/warehouse.duckdb
+      threads: 4

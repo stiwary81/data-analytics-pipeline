@@ -1,0 +1,179 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar date dimension at one row per day.
+    columns:
+      - name: date_sk
+        tests:
+          - not_null
+          - unique
+      - name: full_date
+        tests:
+          - not_null
+          - unique
+      - name: quarter_name
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Q1', 'Q2', 'Q3', 'Q4']
+      - name: is_weekend
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
+
+  - name: dim_customers
+    description: Customer SCD2-style dimension (current-state implementation).
+    columns:
+      - name: customer_sk
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+      - name: segment
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['RETAIL', 'HIGHNETWORTH', 'INSTITUTIONAL']
+      - name: is_current
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
+
+  - name: dim_accounts
+    description: Account SCD2-style dimension (current-state implementation).
+    columns:
+      - name: account_sk
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+      - name: customer_sk
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+              config:
+                where: "customer_sk is not null"
+      - name: is_active
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
+
+  - name: fct_transactions
+    description: Transactional fact table at one row per transaction.
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+      - name: business_date
+        tests:
+          - not_null
+      - name: date_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_sk
+      - name: account_sk
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_sk
+              config:
+                where: "account_sk is not null"
+      - name: customer_sk
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+              config:
+                where: "customer_sk is not null"
+      - name: is_negative_amount
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
+      - name: is_closed_account_txn
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
+
+  - name: fct_account_balances
+    description: Periodic snapshot fact at account and balance date grain.
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+      - name: balance_date
+        tests:
+          - not_null
+      - name: business_date
+        tests:
+          - not_null
+      - name: date_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_sk
+      - name: account_sk
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_sk
+              config:
+                where: "account_sk is not null"
+      - name: customer_sk
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+              config:
+                where: "customer_sk is not null"
+      - name: is_zero_balance
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
+      - name: is_actual_balance
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['true', 'false']
+                quote: false
